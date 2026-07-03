@@ -6,7 +6,7 @@ Agentic RAG Support Bot
 
 ## Goal
 
-Build an AI customer support backend that answers e-commerce customer questions using verified sources.
+Build a resume-worthy AI customer support backend that answers e-commerce customer questions using verified sources.
 
 The system will:
 - Answer policy questions from policy documents
@@ -14,7 +14,30 @@ The system will:
 - Route each question to the correct source
 - Validate that answers are grounded in retrieved facts
 - Expose everything through a FastAPI REST API
-- Use AWS from the beginning, not as a later migration
+- Be developed locally first using AWS-compatible technologies
+- Be deployed to AWS after the core system is stable
+
+## Development Strategy
+
+We will use a local-first, AWS-compatible development approach.
+
+This means we will build and test locally first, but we will avoid local-only technologies that create painful rewrites later.
+
+Allowed local development choices:
+
+- Local PostgreSQL instead of AWS RDS PostgreSQL during development
+- Local FastAPI/Uvicorn instead of EC2 during development
+- Local document storage behind a storage interface before S3 integration
+- Local console/file logging before CloudWatch integration
+- Local ChromaDB because ChromaDB remains part of the final architecture
+
+Not allowed:
+
+- SQLite for the main order database
+- Hardcoded local file paths inside business logic
+- Code that assumes local-only storage
+- Secrets committed to Git
+- AWS-specific code scattered across business logic without abstraction
 
 ## Final AWS Architecture
 
@@ -35,7 +58,8 @@ The system will:
 - Gemini API
 - ChromaDB
 - Sentence Transformers
-- PostgreSQL on AWS RDS
+- PostgreSQL
+- AWS RDS PostgreSQL
 - AWS S3
 - AWS EC2
 - LangSmith
@@ -43,16 +67,17 @@ The system will:
 
 ## Important Decision
 
-We will not build with local SQLite or local policy files and swap later.
+We are not building a throwaway local app.
 
-From the beginning:
-- Policy documents live in S3
-- Order data lives in RDS PostgreSQL
-- The app is designed to run on EC2
-- ChromaDB remains local file storage because OpenSearch has no practical free tier for this project
+We are building an AWS-ready app locally.
 
-## Source Documents
+The connection style, configuration style, schema, and code structure should remain compatible with AWS deployment.
 
-This project is based on:
-- Agentic RAG Support Bot implementation plan
-- AWS Free Tier Swaps — Agentic Support Bot
+Example:
+
+```text
+Local PostgreSQL DATABASE_URL:
+postgresql://support_user:password@localhost:5432/support_bot
+
+AWS RDS PostgreSQL DATABASE_URL:
+postgresql://support_user:password@rds-endpoint:5432/support_bot

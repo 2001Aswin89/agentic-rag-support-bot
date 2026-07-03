@@ -1,12 +1,24 @@
+
+---
+
+## `ARCHITECTURE.md`
+
+```md
 # Architecture
 
-## High-Level Flow
+## Development vs Production
+
+This project uses the same architecture shape in both local development and AWS deployment.
+
+The goal is to avoid rewriting the application when moving to AWS.
+
+## Local Development Architecture
 
 ```text
 User
   |
   v
-FastAPI REST API
+FastAPI running locally with Uvicorn
   |
   v
 LangGraph Agent
@@ -15,14 +27,12 @@ LangGraph Agent
   |
   |-- Policy Query Path
   |     |
-  |     |-- Download/read policy PDF from S3
-  |     |-- Chunk + embed document text
-  |     |-- Store/search vectors in ChromaDB
+  |     |-- Local document loader / later S3 loader
+  |     |-- ChromaDB vector store
   |
   |-- Order Query Path
   |     |
-  |     |-- Extract order ID
-  |     |-- Query RDS PostgreSQL
+  |     |-- Local PostgreSQL
   |
   |-- Answer Generator
   |
