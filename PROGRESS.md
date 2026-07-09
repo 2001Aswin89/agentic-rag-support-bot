@@ -2,12 +2,12 @@
 
 ## Current Status
 
-FastAPI scaffold completed and verified.
+Local PostgreSQL setup completed and verified.
 
 ## Current Branch
 
 ```text
-feature/fastapi-scaffold
+feature/rds-postgres-setup
 
 Completed
 
